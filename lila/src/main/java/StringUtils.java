@@ -3,47 +3,6 @@ package scalalib;
 import java.text.Normalizer;
 
 public class StringUtils {
-	private static final char[] DIGITS = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e',
-			'f' };
-
-	public static String safeJsonString(final String s) {
-		final char[] sArr = s.toCharArray();
-		final int len = sArr.length;
-		StringBuilder sb = null;
-		int copyIdx = 0;
-		for (int i = 0; i < len; i++) {
-			char c = sArr[i];
-			if (c >= ' ' && c <= '~')
-				switch (c) {
-				case '<':
-				case '>':
-				case '&':
-				case '"':
-				case '\'':
-				case '\\':
-				case '`':
-					break; // cur char is bad, escape it
-				default:
-					continue; // char is ok, continue scan
-				}
-			// This code runs when char is either out of alphanumeric range OR
-			// char is restricted.
-			if (sb == null) {
-				sb = new StringBuilder(c <= '~' ? len + 22 : len * 6 + 2);
-				sb.append('"');
-			}
-			sb.append(s, copyIdx, i);
-			sb.append(new char[] { '\\', 'u', DIGITS[c >>> 12], DIGITS[(c >>> 8) & 0xf], DIGITS[(c >>> 4) & 0xf],
-					DIGITS[c & 0xf] });
-			copyIdx = i + 1;
-		}
-		if (sb == null)
-			return "\"" + s + "\"";
-		sb.append(s, copyIdx, len);
-		sb.append('"');
-		return sb.toString();
-	}
-
 	public static String escapeHtmlRaw(final String s) {
 		final char[] sArr = s.toCharArray();
 		for (int i = 0, end = sArr.length; i < end; i++) {
