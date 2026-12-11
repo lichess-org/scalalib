@@ -1,5 +1,7 @@
 package scalalib
 
+import scala.util.Try
+
 object ThreadLocalRandom extends RandomApi:
   protected def impl = java.util.concurrent.ThreadLocalRandom.current()
 
@@ -29,19 +31,19 @@ sealed abstract class RandomApi:
   final def nextFloat() = impl.nextFloat
   final def nextGaussian() = impl.nextGaussian
   final def nextInt() = impl.nextInt
-  final def nextInt(n: Int) = impl.nextInt(n)
+  final def nextInt(n: Int) = Try(impl.nextInt(n)).toOption
   final def nextLong() = impl.nextLong
-  final def nextLong(l: Long) = impl.nextLong(l)
+  final def nextLong(l: Long) = Try(impl.nextLong(l)).toOption
 
   final def nextBytes(len: Int): Array[Byte] =
-    val bytes = new Array[Byte](len)
+    val bytes = new Array[Byte](math.max(len, 0))
     impl.nextBytes(bytes)
     bytes
 
   final def nextString(len: Int): String =
     val randomImpl = impl
     val chars = RandomApi.chars
-    val arr = new Array[Char](len)
+    val arr = new Array[Char](math.max(len, 0))
 
     var i = 0
     while i < len do
