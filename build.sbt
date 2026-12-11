@@ -1,4 +1,4 @@
-version := "11.13.1"
+version := "11.13.2"
 organization := "com.github.lichess-org.scalalib"
 scalaVersion := "3.10.1"
 versionScheme := Some("early-semver")
