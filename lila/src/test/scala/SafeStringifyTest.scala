@@ -2,6 +2,7 @@ package scalalib
 
 import play.api.libs.json.*
 import scalalib.json.Json.safeStringify
+import scalalib.json.SafeJsonStr
 
 class SafeStringifyTest extends munit.FunSuite:
 
@@ -29,7 +30,7 @@ class SafeStringifyTest extends munit.FunSuite:
         .mkString("{", ",", "}")
 
   def check(js: JsValue)(using munit.Location): Unit =
-    val out = safeStringify(js)
+    val out = safeStringify(js).value
     assertEquals(out, reference(js))
     assertEquals(Json.parse(out), js)
 
@@ -49,7 +50,7 @@ class SafeStringifyTest extends munit.FunSuite:
   test("plain strings"):
     check(JsString(""))
     check(JsString("hello world"))
-    assertEquals(safeStringify(JsString("hello world")), "\"hello world\"")
+    assertEquals(safeStringify(JsString("hello world")), SafeJsonStr("\"hello world\""))
 
   test("strings needing escaping"):
     check(JsString("quote \" backslash \\ slash /"))
@@ -58,11 +59,11 @@ class SafeStringifyTest extends munit.FunSuite:
     // stays plain ASCII text rather than becoming a binary blob.
     check(JsString(s"control ${0.toChar}${31.toChar}${127.toChar} chars"))
     check(JsString("unicode ♞ é 日本語 😀"))
-    assertEquals(safeStringify(JsString("a<b")), "\"a\\u003cb\"")
+    assertEquals(safeStringify(JsString("a<b")), SafeJsonStr("\"a\\u003cb\""))
 
   test("cannot close a script element or open a comment"):
     val js = Json.obj("</script><script>" -> "</script><!-- & ' \" ` -->")
-    val out = safeStringify(js)
+    val out = safeStringify(js).value
     assert(!out.exists("<>&'`".contains(_)), out)
     check(js)
 
@@ -77,14 +78,14 @@ class SafeStringifyTest extends munit.FunSuite:
           case 1 => sb += rnd.nextInt(0x10000).toChar
           case _ => sb += (32 + rnd.nextInt(95)).toChar
       val s = sb.toString
-      assertEquals(safeStringify(JsString(s)), referenceString(s), s)
+      assertEquals(safeStringify(JsString(s)).value, referenceString(s), s)
 
   test("empty array"):
-    assertEquals(safeStringify(JsArray.empty), "[]")
+    assertEquals(safeStringify(JsArray.empty), SafeJsonStr("[]"))
     check(JsArray.empty)
 
   test("empty object"):
-    assertEquals(safeStringify(Json.obj()), "{}")
+    assertEquals(safeStringify(Json.obj()), SafeJsonStr("{}"))
     check(Json.obj())
 
   test("flat array"):
@@ -93,7 +94,7 @@ class SafeStringifyTest extends munit.FunSuite:
 
   test("flat object preserves key order"):
     val js = Json.obj("z" -> 1, "a" -> 2, "m" -> 3)
-    assertEquals(safeStringify(js), """{"z":1,"a":2,"m":3}""")
+    assertEquals(safeStringify(js), SafeJsonStr("""{"z":1,"a":2,"m":3}"""))
     check(js)
 
   test("object keys needing escaping"):
@@ -115,10 +116,10 @@ class SafeStringifyTest extends munit.FunSuite:
     val depth = 100_000
     var js: JsValue = JsNumber(1)
     for _ <- 0 until depth do js = JsArray(Seq(js))
-    assertEquals(safeStringify(js), "[" * depth + "1" + "]" * depth)
+    assertEquals(safeStringify(js), SafeJsonStr("[" * depth + "1" + "]" * depth))
 
   test("deep nesting via single-field objects does not stack overflow"):
     val depth = 100_000
     var js: JsValue = JsNumber(1)
     for _ <- 0 until depth do js = JsObject(Seq("k" -> js))
-    assertEquals(safeStringify(js), """{"k":""" * depth + "1" + "}" * depth)
+    assertEquals(safeStringify(js), SafeJsonStr("""{"k":""" * depth + "1" + "}" * depth))

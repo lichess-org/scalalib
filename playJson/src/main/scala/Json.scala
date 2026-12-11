@@ -3,11 +3,16 @@ package json
 
 import play.api.libs.json.{ Json as PlayJson, * }
 import java.time.Instant
+import cats.data.NonEmptyList
 import alleycats.Zero
 
 import scalalib.newtypes.SameRuntime
 import scalalib.time.toMillis
-import cats.data.NonEmptyList
+import scalalib.newtypes.OpaqueString
+
+// JSON string that is safe to include in HTML
+opaque type SafeJsonStr = String
+object SafeJsonStr extends OpaqueString[SafeJsonStr]
 
 object Json:
 
@@ -84,7 +89,7 @@ object Json:
   /** Quotes and escapes JSON to a string that is safe to embed in HTML, including <script> tags and
     * attributes.
     */
-  def safeStringify(jsValue: JsValue): String =
+  def safeStringify(jsValue: JsValue) = SafeJsonStr:
     val sb = java.lang.StringBuilder()
     val stack = scala.collection.mutable.ArrayDeque.empty[JsValue | String]
     stack += jsValue
