@@ -24,7 +24,7 @@ object CuteNameGenerator:
     seedOf(seed)(getCombinations(lang)).map(seedOf(seed)).mkString
 
   private def anyOf[A](vec: Vector[A]): A =
-    vec(ThreadLocalRandom.nextInt(vec.size))
+    vec(ThreadLocalRandom.nextInt(vec.size).get)
 
   private def seedOf[A](seed: Int)(vec: Vector[A]): A =
     vec(Math.abs(seed) % vec.size)
