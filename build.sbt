@@ -46,7 +46,7 @@ lazy val lila: Project = Project("lila", file("lila"))
     libraryDependencies ++= List(
       "com.github.ben-manes.caffeine" % "caffeine" % "3.3.1" % "compile",
       "com.github.blemale" %% "scaffeine" % "5.3.0" % "compile",
-      "org.scalameta" %% "munit" % "1.3.6" % Test,
+      "org.scalameta" %% "munit" % "1.3.7" % Test,
       "com.github.lichess-org.typemap" %% "typemap" % "0.3.1"
     ),
     resolvers += "jitpack".at("https://jitpack.io")
