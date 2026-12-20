@@ -70,7 +70,7 @@ class BusTest extends munit.FunSuite:
       compileErrors(" Bus.pub(b, \"bb\")"),
       """error: No given instance of type scala.util.NotGiven[(scalalib.B, String) <:< Tuple] was found for parameter x$2 of method pub in class Bus
  Bus.pub(b, "bb")
-                ^""".stripMargin
+                 ^"""
     )
 
     Bus.pub(c)
@@ -95,20 +95,20 @@ class BusTest extends munit.FunSuite:
       ),
       """error: The type scala.Matchable should be case class, or enum (NOT enum member)
       compileErrors(
-                  ^""".stripMargin
+                   ^"""
     )
 
     assertNoDiff(
       compileErrors("Bus.pub(Impossible(\"not buseable!!\"))"),
       """error: No given instance of type scala.util.NotGiven[scalalib.Impossible <:< scalalib.bus.NotBuseable] was found for parameter x$3 of method pub in class Bus
 Bus.pub(Impossible("not buseable!!"))
-                                    ^""".stripMargin
+                                     ^"""
     )
     assertNoDiff(
       compileErrors("Bus.ask[Int, NoAsk](NoAsk(6, _))"),
       """error: No given instance of type scala.util.NotGiven[scalalib.NoAsk <:< scalalib.bus.NotBuseable] was found for parameter x$5 of method ask in class Bus
 Bus.ask[Int, NoAsk](NoAsk(6, _))
-                               ^"""
+                                ^"""
     )
 
   test("Bus.exists"):
